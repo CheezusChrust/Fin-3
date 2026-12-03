@@ -92,6 +92,10 @@ function Fin3.fin:new(ply, ent, data)
         fin.camber = data.camber or 0
     end
     fin.camber = clamp(fin.camber, 0, 100)
+
+    -- Update dupe data for future saves
+    data.camber = fin.camber
+    data.zeroLiftAngle = nil
     data.version = fin3Version
 
     fin.efficiency = clamp(data.efficiency or data.forceMultiplier, 0.1, 1.5) -- Account for old versions
@@ -111,6 +115,9 @@ function Fin3.fin:new(ply, ent, data)
     else
         fin.disableLowPass = data.disableLowPass or false
     end
+
+    data.lowpass = nil
+    data.disableLowPass = fin.disableLowPass
 
     fin:calcSurfaceArea()
 

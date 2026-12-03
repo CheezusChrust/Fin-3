@@ -259,6 +259,14 @@ function Fin3.fin:calcBaseData()
 
     local newRootPhys = getRootParent(self.ent):GetPhysicsObject()
 
+    -- Parenting fins to things without a valid root physobj like unparented holograms breaks everything
+    if not IsValid(newRootPhys) then
+        self.rootPhys = newRootPhys
+        self.lastPos = ent:LocalToWorld(self.massCenter)
+
+        return
+    end
+
     if not IsValid(self.rootPhys) or newRootPhys ~= self.rootPhys then
         newRootPhys:EnableDrag(false)
         local _, rotDamping = newRootPhys:GetDamping()

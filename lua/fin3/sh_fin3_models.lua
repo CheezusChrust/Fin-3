@@ -58,6 +58,11 @@ Fin3.models = {
         liftCoefPeakPostStall = 0.95,
         dragCoefPeakPreStall = 0.05,
         dragCoefPeakPostStall = 1.82,
+        inducedKappa = 1.15,
+        -- Kappa accounts for typical propeller disc losses, set to around 1.15 for now
+        -- https://web.archive.org/web/20261203041134/https://kumar-sumeet.github.io/HeliAeroNotes/Lectures/3_Hover/3_FM.html
+
+        inducedSmoothing = 0.3, -- Fraction the induced velocity moves towards its target each tick
         hidden = true
     }
 }

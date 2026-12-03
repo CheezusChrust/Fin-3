@@ -55,6 +55,7 @@ function Fin3.propeller:new(ply, ent, data)
     propeller.rpm = 0
     propeller.lastTorque = 0
     propeller.lastForce = 0
+    propeller.inducedVel = 0
 
     if data.invertRotation then
         propeller.bladePitch = -propeller.bladePitch
@@ -87,6 +88,40 @@ end)
 --function Fin3.propeller:calcPropellerData()
     --self.pitch = pi * 0.75 * self.diameter * tan(self.bladePitch * deg2rad)
 --end
+
+-- Calculates the air velocity the propeller induces through its own disc, based on the thrust made in the last tick
+-- Based on the direction thrust is moving, where x = V / v_h and v_h is the induced velocity at static thrust
+--   x >= 0: actuator disc momentum theory, T = 2 * rho * A * v_i * (V + v_i) solved for v_i
+--     https://web.archive.org/web/20261106035615/https://arxiv.org/pdf/1601.00733 (eq. 4)
+--   -2 < x < 0: reverse flow up to twice the induced velocity, where momentum theory is invalid (vortex ring state)
+--     Simplified as a linear fade from the static value to zero, to keep inflow continuous
+--   x <= -2: no induced inflow is modelled
+function Fin3.propeller:calcInducedVelocity(forwardVel)
+    local propModel = Fin3.models.propeller
+    local kappa = propModel.inducedKappa
+    local thrust = self.lastForce
+    local target = 0
+
+    if thrust ~= 0 then
+        local thrustSign = sign(thrust)
+        local hoverInducedVel = sqrt(abs(thrust) / (2 * Fin3.airDensity * pi * self.radius^2))
+        local x = forwardVel * thrustSign / hoverInducedVel
+        local ratio = 0
+
+        if x >= 0 then
+            -- Written as a reciprocal to avoid cancellation at large x
+            ratio = kappa / (x / 2 + sqrt(x^2 / 4 + 1))
+        elseif x > -2 then
+            ratio = kappa * (1 + x / 2)
+        end
+
+        target = ratio * hoverInducedVel * thrustSign
+    end
+
+    self.inducedVel = self.inducedVel + (target - self.inducedVel) * propModel.inducedSmoothing
+
+    return self.inducedVel
+end
 
 function Fin3.propeller:calcAoA(forwardVel, radialVel)
     local airflowAngle = (atan2(forwardVel, radialVel) * rad2deg + 90) % 360 - 180 -- Airflow angle relative to propeller forwards
@@ -165,9 +200,10 @@ function Fin3.propeller:think()
     local radialVel = (rotVel * deg2rad) * self.radius * 0.75
     -- local idealVel = propPitch * (-rotVel / 360) -- Theoretical vel in m/s based on prop pitch and rotational velocity
     -- local slipVel = idealVel - forwardVel -- Slip velocity in m/s
-    local airspeed = abs(sqrt(forwardVel^2 + radialVel^2)) -- Effective airspeed over the blade at 75% position
+    local axialVel = forwardVel + self:calcInducedVelocity(forwardVel)
+    local airspeed = sqrt(axialVel^2 + radialVel^2) -- Effective airspeed over the blade at 75% position
 
-    local airflowAngle, alpha = self:calcAoA(forwardVel, radialVel)
+    local airflowAngle, alpha = self:calcAoA(axialVel, radialVel)
     local liftCoef, dragCoef = self:calcCoefficients(alpha)
     local liftForceNewtons, dragForceNewtons = self:calcForces(airspeed, alpha, liftCoef, dragCoef)
     local finalForwardForceN, finalTorqueNm = self:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle)

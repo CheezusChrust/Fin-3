@@ -1,4 +1,4 @@
-local deg, rad, asin, cos, abs, sign, pi = math.deg, math.rad, math.asin, math.cos, math.abs, Fin3.sign, math.pi
+local deg, asin, abs, sign, pi = math.deg, math.asin, math.abs, Fin3.sign, math.pi
 local min, remap, clamp = math.min, math.Remap, math.Clamp
 local localToWorldVector = Fin3.localToWorldVector
 local roundVectorToAxis = Fin3.roundVectorToAxis
@@ -181,7 +181,7 @@ function Fin3.fin:calcSurfaceArea()
 
         local sweepAngle = -ent:GetPrimSWEEP()
 
-        local effectiveSpan = ent:GetPrimSPAN() / 39.3701 / cos(rad(sweepAngle))
+        local effectiveSpan = ent:GetPrimSPAN() / 39.3701
         local rootChord = ent:GetPrimCHORDR() / 39.3701
         local tipChord = ent:GetPrimCHORDT() / 39.3701
         local finSurfaceArea = (rootChord + tipChord) / 2 * effectiveSpan

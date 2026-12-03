@@ -146,11 +146,14 @@ function Fin3.propeller:think()
     local ent = self.ent
     local phys = self.phys
 
-    if not IsValid(self.phys) or self.phys ~= ent:GetPhysicsObject() then
-        local newPhys = ent:GetPhysicsObject()
-        self.phys = newPhys
+    if not IsValid(phys) or phys ~= ent:GetPhysicsObject() then
+        phys = ent:GetPhysicsObject()
+        self.phys = phys
 
-        if not IsValid(newPhys) then return end
+        if not IsValid(phys) then return end
+
+        phys:EnableDrag(false)
+        phys:SetDamping(0, 0)
     end
 
     local forwardAxis = self.forwardAxis

@@ -122,16 +122,19 @@ end
 
 function Fin3.propeller:calcForces(airspeed, alpha, liftCoef, dragCoef)
     local aeroForce = 0.5 * Fin3.airDensity * self.bladeArea * self.bladeCount * airspeed^2
-    local liftForceNewtons = liftCoef * aeroForce * sign(alpha)
+    -- Lift direction flips past 90 degrees AoA (moving backwards)
+    local liftSign = abs(alpha) < 90 and sign(alpha) or -sign(alpha)
+    local liftForceNewtons = liftCoef * aeroForce * liftSign
     local dragForceNewtons = dragCoef * aeroForce
 
     return liftForceNewtons, dragForceNewtons
 end
 
 function Fin3.propeller:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle)
-    local bladePitch = self.bladePitch
-    local forwardLiftComponent = abs(cos(bladePitch * deg2rad)) * liftForceNewtons
-    local radialLiftComponent = abs(sin(bladePitch * deg2rad)) * liftForceNewtons * sign(bladePitch)
+    -- Lift perpendicular to relative airflow (used to be along the blade plane)
+    local liftDir = self.invertRotation and -1 or 1
+    local forwardLiftComponent = sin(airflowAngle * deg2rad) * liftForceNewtons * liftDir
+    local radialLiftComponent = cos(airflowAngle * deg2rad) * liftForceNewtons * liftDir
 
     local forwardDragComponent = -cos(airflowAngle * deg2rad) * dragForceNewtons
     local radialDragComponent = sin(airflowAngle * deg2rad) * dragForceNewtons

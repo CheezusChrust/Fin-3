@@ -6,8 +6,6 @@ function Fin3.sign(x)
     return x > 0 and 1 or x < 0 and -1 or 0
 end
 
-local sign = Fin3.sign
-
 --- Calculates the lift coefficient of a wing given the basic parameters
 --- https://www.desmos.com/calculator/xgpli0tqha
 --- @param angleOfAttack number Angle of attack in degrees
@@ -136,9 +134,18 @@ if SERVER then
         net.Send(ply)
     end
 
+    -- Figure out lift coefficient at one degree of angle of attack to weigh how much each fin actually contributes
+    local function liftSlope(model)
+        if model.customLiftCoef then return model.customLiftCoef(1) end
+
+        return Fin3.calcLiftCoef(1, model.stallAngle, model.liftCoefPeakPreStall, model.liftCoefPeakPostStall)
+    end
+
+    -- Calculates the center of lift of a contraption
+    -- Each fin is weighted by how much its lift changes per degree of AoA
     function Fin3.calcCenterOfLift(contraption)
         local centerOfLift = vector_origin
-        local totalArea = 0
+        local totalWeight = 0
 
         local ents = istable(contraption) and contraption.ents or {[contraption] = true}
 
@@ -147,17 +154,16 @@ if SERVER then
 
             if fin then
                 local pos = fin.ent:LocalToWorld(fin.massCenter)
-                local area = fin.surfaceArea * fin.efficiency
-                local upAxisWorld = Fin3.localToWorldVector(fin.ent, fin.upAxis)
-                local upFactor = sign(upAxisWorld:Dot(vector_up)) -- Only factor in the up facing components
+                local upDot = Fin3.localToWorldVector(fin.ent, fin.upAxis):Dot(vector_up) -- How much the fin contributes to vertical lift
+                local weight = liftSlope(Fin3.models[fin.finType]) * fin.surfaceArea * fin.efficiency * upDot^2
 
-                centerOfLift = centerOfLift + pos * area * upFactor
-                totalArea = totalArea + area * upFactor
+                centerOfLift = centerOfLift + pos * weight
+                totalWeight = totalWeight + weight
             end
         end
 
-        if totalArea > 0 then
-            centerOfLift = centerOfLift / totalArea
+        if totalWeight > 0 then
+            centerOfLift = centerOfLift / totalWeight
         end
 
         return centerOfLift

@@ -287,7 +287,7 @@ function Fin3.fin:calcBaseData()
     ent:SetNW2Float("fin3_aoa", self.angleOfAttack)
 
     local side = self.velNorm:Cross(worldUpAxis)
-    self.liftVector = -self.velNorm:Cross(side)
+    self.liftVector = (-self.velNorm:Cross(side)):GetNormalized()
 end
 
 function Fin3.fin:calcLiftForceNewtons()

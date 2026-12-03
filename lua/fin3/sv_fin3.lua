@@ -44,7 +44,16 @@ function Fin3.fin:new(ply, ent, data)
         return
     end
 
-    if not Fin3.fins[ent] then
+    if not IsValid(ent) or not Fin3.allowedClasses[ent:GetClass()] then return end
+
+    local selfPhys = ent:GetPhysicsObject()
+    local rootPhys = getRootParent(ent):GetPhysicsObject()
+
+    if not IsValid(selfPhys) or not IsValid(rootPhys) then return end
+
+    local existingFin = Fin3.fins[ent]
+
+    if not existingFin then
         local finLimit = GetConVar("sbox_max_fin3"):GetInt()
         local currentFinCount = Fin3.playerFinCount[ply] or 0
 
@@ -61,13 +70,13 @@ function Fin3.fin:new(ply, ent, data)
     setmetatable(fin, {__index = Fin3.fin})
 
     fin.ent = ent
-    fin.owner = ply
+    fin.owner = existingFin and existingFin.owner or ply
     fin.version = data.version or fin3Version
-    fin.massCenter = ent:GetPhysicsObject():GetMassCenter()
+    fin.massCenter = selfPhys:GetMassCenter()
     fin.upAxis = upAxis
     fin.forwardAxis = forwardAxis
     fin.rightAxis = forwardAxis:Cross(upAxis)
-    fin.selfPhys = ent:GetPhysicsObject()
+    fin.selfPhys = selfPhys
 
     if data.finType == "cambered" or data.finType == "symmetrical" then
         fin.finType = "standard"
@@ -136,10 +145,6 @@ function Fin3.fin:new(ply, ent, data)
     fin.lastPos = ent:LocalToWorld(fin.massCenter)
 
     fin.angleOfAttack = 0
-
-    local rootPhys = getRootParent(ent):GetPhysicsObject()
-
-    if not IsValid(ent) or not IsValid(rootPhys) or not Fin3.allowedClasses[ent:GetClass()] then return end
 
     rootPhys:EnableDrag(false)
     local _, rotDamping = rootPhys:GetDamping()

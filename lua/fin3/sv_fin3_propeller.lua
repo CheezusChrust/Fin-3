@@ -22,9 +22,15 @@ Propeller creation data table structure:
 ---@param ent Entity Entity to add the propeller to
 ---@param data table Propeller creation data table
 function Fin3.propeller:new(ply, ent, data)
-    local propeller = setmetatable({}, {__index = self})
+    if not IsValid(ent) or not Fin3.allowedClasses[ent:GetClass()] then return end
 
-    if not Fin3.propellers[ent] then
+    local phys = ent:GetPhysicsObject()
+
+    if not IsValid(phys) then return end
+
+    local existingPropeller = Fin3.propellers[ent]
+
+    if not existingPropeller then
         local propellerLimit = GetConVar("sbox_max_fin3_propellers"):GetInt()
         local currentPropellerCount = Fin3.playerPropellerCount[ply] or 0
 
@@ -37,13 +43,11 @@ function Fin3.propeller:new(ply, ent, data)
         Fin3.playerPropellerCount[ply] = currentPropellerCount + 1
     end
 
-    local phys = ent:GetPhysicsObject()
-
-    if not IsValid(ent) or not IsValid(phys) or not Fin3.allowedClasses[ent:GetClass()] then return end
+    local propeller = setmetatable({}, {__index = self})
 
     propeller.ent = ent
     propeller.phys = phys
-    propeller.owner = ply
+    propeller.owner = existingPropeller and existingPropeller.owner or ply -- Updating a propeller keeps the owner whose slot it uses
     propeller.forwardAxis = data.forwardAxis
     propeller.bladeCount = data.bladeCount
     propeller.diameter = data.diameter

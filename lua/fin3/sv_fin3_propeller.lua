@@ -128,13 +128,13 @@ function Fin3.propeller:calcForces(airspeed, alpha, liftCoef, dragCoef)
     return liftForceNewtons, dragForceNewtons
 end
 
-function Fin3.propeller:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle, alpha)
+function Fin3.propeller:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle)
     local bladePitch = self.bladePitch
     local forwardLiftComponent = abs(cos(bladePitch * deg2rad)) * liftForceNewtons
     local radialLiftComponent = abs(sin(bladePitch * deg2rad)) * liftForceNewtons * sign(bladePitch)
 
     local forwardDragComponent = -cos(airflowAngle * deg2rad) * dragForceNewtons
-    local radialDragComponent = sin(alpha / rad2deg) * dragForceNewtons * sign(bladePitch)
+    local radialDragComponent = sin(airflowAngle * deg2rad) * dragForceNewtons
 
     local finalForwardForceN = forwardLiftComponent + forwardDragComponent
     local finalTorqueNm = (radialLiftComponent + radialDragComponent) * self.radius * 0.75
@@ -167,7 +167,7 @@ function Fin3.propeller:think()
     local airflowAngle, alpha = self:calcAoA(forwardVel, radialVel)
     local liftCoef, dragCoef = self:calcCoefficients(alpha)
     local liftForceNewtons, dragForceNewtons = self:calcForces(airspeed, alpha, liftCoef, dragCoef)
-    local finalForwardForceN, finalTorqueNm = self:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle, alpha)
+    local finalForwardForceN, finalTorqueNm = self:calcForceComponents(liftForceNewtons, dragForceNewtons, airflowAngle)
 
     -- Low pass filter to try to dampen any unwanted oscillations in low inertia/weight situations
     finalForwardForceN = self.lastForce * 0.6 + finalForwardForceN * 0.4

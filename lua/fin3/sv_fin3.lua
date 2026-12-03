@@ -279,7 +279,7 @@ function Fin3.fin:calcBaseData()
     local upVelNorm = self.velNorm:Dot(worldUpAxis)
 
     if abs(upVelNorm) > 0.999 then
-        self.angleOfAttack = 90 * sign(upVelNorm)
+        self.angleOfAttack = -90 * sign(upVelNorm)
     else
         self.angleOfAttack = -deg(asin(self.velNorm:Dot(worldUpAxis)))
     end

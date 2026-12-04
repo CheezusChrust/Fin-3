@@ -2,7 +2,7 @@ local sin, cos = math.sin, math.cos
 local pi = math.pi
 local deg2rad = pi / 180
 
--- https://wilroyj.wordpress.com/wp-content/uploads/2016/04/predictions-of-vortex-lift-characteristics-by-a-leading-edge-suction-analogy.pdf
+-- https://web.archive.org/web/20261204045513/https://wilroyj.wordpress.com/wp-content/uploads/2016/04/predictions-of-vortex-lift-characteristics-by-a-leading-edge-suction-analogy.pdf
 local fighterKp = 2.3 -- potential lift factor
 local fighterKv = 2 -- vortex lift factor
 

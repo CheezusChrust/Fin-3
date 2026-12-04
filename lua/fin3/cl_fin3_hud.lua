@@ -22,7 +22,7 @@ local RED, GREEN, LIGHTBLUE = Color(255, 0, 0), Color(0, 255, 0), Color(0, 255, 
 local BACKGROUND = Color(0, 0, 0, 230)
 
 local centerOfLift = vector_origin
-local lastCenterOfLiftTime = 0
+local lastCenterOfLiftTime = -math.huge
 
 net.Receive("fin3_centeroflift", function()
     centerOfLift = Vector(net.ReadFloat(), net.ReadFloat(), net.ReadFloat())

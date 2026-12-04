@@ -2,6 +2,10 @@ E2Lib.RegisterExtension("fin3", true)
 
 local clamp = math.Clamp
 
+local function canModify(ply, ent)
+    return not CPPI or ent:CPPICanTool(ply, "fin3")
+end
+
 __e2setcost(1)
 
 -- Fin functions
@@ -17,6 +21,7 @@ do
     e2function void entity:fin3SetCamber(number camber)
         local fin = Fin3.fins[this]
         if not IsValid(this) or not fin then return end
+        if not canModify(self.player, this) then return end
         local finType = Fin3.fins[this].finType
         if not Fin3.models[finType].canCamber then return end
 
@@ -42,6 +47,7 @@ do
     e2function void entity:fin3SetBladePitch(number bladePitch)
         local propeller = Fin3.propellers[this]
         if not IsValid(this) or not propeller then return end
+        if not canModify(self.player, this) then return end
 
         bladePitch = clamp(bladePitch, -90, 90)
 

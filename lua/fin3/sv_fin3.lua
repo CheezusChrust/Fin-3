@@ -283,7 +283,7 @@ function Fin3.fin:calcBaseData()
     self.rightVel = self.velVector:Dot(localToWorldVector(ent, self.rightAxis))
 
     local forwardAndRightVel = abs(self.forwardVel) + abs(self.rightVel)
-    self.fwdVelRatio = self.forwardVel / forwardAndRightVel
+    self.fwdVelRatio = forwardAndRightVel > 0 and self.forwardVel / forwardAndRightVel or 0 -- Moving straight along the up axis would be 0 / 0
 
     self.velNorm = self.velVector:GetNormalized()
     self.velMsSqr = (self.velVector:Length() / 39.3701) ^ 2
@@ -352,7 +352,7 @@ function Fin3.fin:calcLiftForceNewtons()
     -- Cdi = (Cl^2) / (pi * AR * e)
     local inducedDrag = self.inducedDrag
     if inducedDrag > 0 then
-        local aspectRatio = Lerp(fwdVelRatio, self.invAspectRatio, self.aspectRatio)
+        local aspectRatio = Lerp(abs(self.fwdVelRatio), self.invAspectRatio, self.aspectRatio)
         self.liftInducedDragCoef = (liftCoef ^ 2) / (pi * aspectRatio * Fin3.finEfficiency) * inducedDrag
     end
 
